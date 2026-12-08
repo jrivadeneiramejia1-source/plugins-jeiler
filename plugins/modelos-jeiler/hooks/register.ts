@@ -2,8 +2,8 @@ import type { Register } from 'claude-code'
 
 // Rutas donde SÍ se puede escribir estando en Opus (el plan).
 const RUTA_PLAN = /(^|\/)\.planes\/|(^|\/)plan[-_a-z0-9]*\.md$/i
-// Comandos de Bash que cambian cosas.
-const BASH_CAMBIA = /\bgit\s+(commit|push|add|rm|mv|reset|merge|rebase)\b|\brm\s+-|\bsed\s+-i\b|\btee\b|\bnpm\s+(install|publish)\b/
+// Comandos de Bash que cambian cosas. git add/commit/push se dejan pasar (guardar y subir); rm, mv, reset, merge y rebase siguen bloqueados.
+const BASH_CAMBIA = /\bgit\s+(rm|mv|reset|merge|rebase)\b|\brm\s+-|\bsed\s+-i\b|\btee\b|\bnpm\s+(install|publish)\b/
 
 async function modeloActual($: any): Promise<string> {
   try {
@@ -18,7 +18,7 @@ async function modeloActual($: any): Promise<string> {
 const esOpus = (m: string) => m.includes('opus')
 
 const MENSAJE =
-  'Estás en Opus: solo se planea. Escribe el plan en .planes/ o cámbiate a Sonnet con /model para ejecutar.'
+  'Estás en Opus: solo se planea. Puedes guardar y subir con git (add, commit, push), pero no editar archivos ni usar rm, mv, reset, merge o rebase. Escribe el plan en .planes/ o cámbiate a Sonnet con /model para ejecutar.'
 
 async function bloquearEdicion($: any, e: any, next: any) {
   const ruta: string = e.file_path ?? e.notebook_path ?? ''
