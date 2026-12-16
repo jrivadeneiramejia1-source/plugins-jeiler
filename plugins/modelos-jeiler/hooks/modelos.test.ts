@@ -1,24 +1,74 @@
 import { expect, test } from 'claude-code/testing'
 
-const conModelo = (valor: string) => ($: any, on: any) => {
-  on('config.list', () => ({ value: [{ key: 'model', value: valor }] }))
+const salida = (stdout = '', exitCode = 0) => ({ exitCode, stdout, stderr: '' })
+const sha = 'a'.repeat(40), nuevo = 'b'.repeat(40)
+const plan = '.planes/plan-a.md'
+const cambio = (ruta = plan, estado = 'A', modo = '100644') =>
+  ':000000 ' + modo + ' 0000000 abcdef0 ' + estado + '\0' + ruta + '\0'
+
+function preparar(on: any, modelo: string, respuestas: ReturnType<typeof salida>[] = []) {
+  on('config.list', () => ({ value: [{ key: 'model', value: modelo }] }))
+  on('process.run', () => ({ value: respuestas.shift() ?? salida('', 2) }))
   on('tool.call', () => ({ result: {} }))
 }
+const bash = (command: string) => ({ tool: 'Bash' as const, command })
 
-test('en Opus bloquea editar fuera de .planes/ y deja escribir el plan', async ($, on) => {
-  conModelo('claude-opus-5-5')($, on)
-  const malo = await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a' })
-  expect(malo.deny).toBeDefined()
-  const bueno = await $.tool.call({ tool: 'Write', file_path: '/x/.planes/plan-a.md', content: 'a' })
-  expect(bueno.deny).toBeUndefined()
-  const guardar = await $.tool.call({ tool: 'Bash', command: 'git commit -m x' })
-  expect(guardar.deny).toBeUndefined()
-  const malo2 = await $.tool.call({ tool: 'Bash', command: 'git reset --hard' })
-  expect(malo2.deny).toBeDefined()
+test('Opus bloquea escribir fuera de .planes y permite escribir un Markdown validado', async ($, on) => {
+  preparar(on, 'claude-opus-5-5', [salida('/x\n'), salida('', 1), salida('/x\n'), salida(plan)])
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a' })).deny).toBeDefined()
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/' + plan, content: 'a' })).deny).toBeUndefined()
 })
 
-test('en Sonnet deja editar', async ($, on) => {
-  conModelo('claude-sonnet-5-5')($, on)
-  const bueno = await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a' })
-  expect(bueno.deny).toBeUndefined()
+test('Opus permite git add de un plan validado, no todo el repositorio', async ($, on) => {
+  preparar(on, 'opus', [salida(), salida('/x\n'), salida(plan)])
+  expect((await $.tool.call(bash('git add .'))).deny).toBeDefined()
+  expect((await $.tool.call(bash('git add -- ' + plan))).deny).toBeUndefined()
+})
+
+test('Opus permite commit solamente de planes preparados y sin claves', async ($, on) => {
+  preparar(on, 'opus', [salida(), salida('trabajo\n'), salida(cambio()), salida('', 1)])
+  expect((await $.tool.call(bash('git commit -m plan'))).deny).toBeUndefined()
+})
+
+test('Opus bloquea código previamente preparado', async ($, on) => {
+  preparar(on, 'opus', [salida(), salida('trabajo\n'), salida(cambio() + cambio('app.js'))])
+  expect((await $.tool.call(bash('git commit -m plan'))).deny).toBeDefined()
+})
+
+test('Opus bloquea un commit si falla la revisión del índice', async ($, on) => {
+  preparar(on, 'opus', [salida(), salida('trabajo\n'), salida('', 2)])
+  expect((await $.tool.call(bash('git commit -m plan'))).deny).toBeDefined()
+})
+
+test('Opus permite push solo de planes a la rama de trabajo actual', async ($, on) => {
+  const remoto = 'ref: refs/heads/main\tHEAD\n' + sha + '\tHEAD\n'
+  preparar(on, 'opus', [salida(), salida('trabajo\n'), salida('', 1), salida('origin-url\n'), salida('origin-url\n'),
+    salida(remoto), salida(), salida(nuevo + ' ' + sha + '\n'), salida(cambio()), salida('', 1)])
+  expect((await $.tool.call(bash('git push -u origin trabajo'))).deny).toBeUndefined()
+})
+
+test('Opus bloquea comandos destructivos, encadenados y push peligroso', async ($, on) => {
+  preparar(on, 'opus')
+  for (const command of ['rm a.js', 'mv a b', 'git reset --hard', 'git clean -fd', 'echo x > app.js',
+    'git commit -am x', 'git push', 'git push --force origin trabajo', 'git push origin :trabajo',
+    'git push origin trabajo:main', 'git status; rm a.js'])
+    expect((await $.tool.call(bash(command))).deny).toBeDefined()
+  expect((await $.tool.call(bash('git status --short'))).deny).toBeUndefined()
+})
+
+test('Sonnet ejecuta cambios y Haiku queda en modo lectura', async ($, on) => {
+  preparar(on, 'sonnet')
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a' })).deny).toBeUndefined()
+})
+
+test('Haiku no escribe y deja leer', async ($, on) => {
+  preparar(on, 'haiku')
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/' + plan, content: 'a' })).deny).toBeDefined()
+  expect((await $.tool.call(bash('pwd'))).deny).toBeUndefined()
+})
+
+test('Modelo desconocido: no permite escribir ni ejecutar comandos de cambio', async ($, on) => {
+  preparar(on, 'default')
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/' + plan, content: 'a' })).deny).toBeDefined()
+  expect((await $.tool.call(bash('git add -- ' + plan))).deny).toBeDefined()
 })
