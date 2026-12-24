@@ -1,0 +1,29 @@
+name: Pruebas de guardianes
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/modelos-jeiler/**'
+      - 'plugins/reglas-jeiler/**'
+      - 'tests/guardias.test.mjs'
+      - '.github/workflows/guardias.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24
+        with:
+          persist-credentials: false
+          clean: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, Node 24
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Probar los guardianes con repositorios temporales
+        run: node --test tests/guardias.test.mjs
