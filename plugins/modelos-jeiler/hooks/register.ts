@@ -167,13 +167,26 @@ async function revisarPush($: any, destino: string, soloPlanes: boolean, protege
 type Modelo = 'opus' | 'sonnet' | 'haiku' | 'desconocido'
 const MENSAJE = 'Opus planea: solo puedes escribir y guardar planes Markdown en .planes/ y subirlos a tu rama. Para ejecutar, cambia a Sonnet con /model.'
 
-async function modeloActual($: any): Promise<Modelo> {
+function familia(modelo: unknown): Modelo {
+  const valor = String(modelo ?? '').toLowerCase()
+  const nombres = (['opus', 'sonnet', 'haiku'] as const).filter(m =>
+    new RegExp('(^|[-./ :])' + m + '($|[-./ :])').test(valor))
+  return nombres.length === 1 ? nombres[0] : 'desconocido'
+}
+
+// Un subagente en Sonnet ejecuta aunque la sesión esté en Opus. En los demás casos manda la sesión.
+async function modeloActual($: any, agentId?: string): Promise<Modelo> {
+  if (agentId) {
+    try {
+      const agentes = await $.agent.list()
+      if (familia(agentes.find((a: { id: string }) => a.id === agentId)?.model) === 'sonnet') return 'sonnet'
+    } catch {
+      // Sin lista de agentes: manda la sesión, así el bloqueo sigue.
+    }
+  }
   try {
     const filas = await $.config.list()
-    const valor = String(filas.find((f: { key: string }) => f.key === 'model')?.value ?? '').toLowerCase()
-    const nombres = (['opus', 'sonnet', 'haiku'] as const).filter(m =>
-      new RegExp('(^|[-./ :])' + m + '($|[-./ :])').test(valor))
-    return nombres.length === 1 ? nombres[0] : 'desconocido'
+    return familia(filas.find((f: { key: string }) => f.key === 'model')?.value)
   } catch {
     return 'desconocido'
   }
@@ -227,7 +240,7 @@ export function lectura(tokens: string[]): boolean {
 }
 
 async function bloquearEdicion($: any, e: any, next: any) {
-  const modelo = await modeloActual($)
+  const modelo = await modeloActual($, e.agentId)
   if (modelo === 'sonnet') return next(e)
   if (modelo !== 'opus') return { deny: modelo === 'haiku' ? 'Haiku solo responde preguntas.' : ERROR }
   // NotebookEdit cambia un cuaderno, no un plan Markdown.
@@ -240,8 +253,8 @@ async function bloquearEdicion($: any, e: any, next: any) {
   }
 }
 
-export async function revisarBash($: any, comando: string): Promise<string | undefined> {
-  const modelo = await modeloActual($)
+export async function revisarBash($: any, comando: string, agentId?: string): Promise<string | undefined> {
+  const modelo = await modeloActual($, agentId)
   if (modelo === 'sonnet') return undefined
   const tokens = palabras(comando)
   if (!tokens) return MENSAJE
@@ -274,7 +287,7 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Write' }, bloquearEdicion).catch(($, e, next) => next.called ? next(e) : { deny: ERROR })
   on('tool.call', { tool: 'NotebookEdit' }, bloquearEdicion).catch(($, e, next) => next.called ? next(e) : { deny: ERROR })
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    const motivo = await revisarBash($, e.command)
+    const motivo = await revisarBash($, e.command, e.agentId)
     return motivo ? { deny: motivo } : next(e)
   }).catch(($, e, next) => next.called ? next(e) : { deny: ERROR })
 
