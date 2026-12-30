@@ -1,6 +1,6 @@
 ---
-description: Tabla de tus repos: rama, cambios sin guardar y commits sin subir (solo lectura)
-argument-hint: [carpeta con los repos]
+description: 'Tabla de tus repos: rama, cambios sin guardar y commits sin subir (solo lectura)'
+argument-hint: '[carpeta con los repos]'
 allowed-tools: Bash(bash:*), Bash(git status:*), Bash(git branch:*)
 model: haiku
 ---

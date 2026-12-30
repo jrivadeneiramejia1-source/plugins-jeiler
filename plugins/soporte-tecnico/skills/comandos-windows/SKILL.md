@@ -6,6 +6,8 @@ description: Comandos de Windows explicados y seguros para diagnosticar y repara
 
 Abrir **Símbolo del sistema** o **PowerShell** «como administrador» (clic derecho → *Ejecutar como administrador*).
 
+Si no hay permisos de administrador (equipos de la empresa), usa solo los comandos que funcionan sin ellos y pide los demás al encargado de sistemas; no busques cómo saltarte el bloqueo.
+
 | Para qué | Comando | Qué hace / ojo |
 |---|---|---|
 | Ver la red | `ipconfig /all` | Muestra IP, puerta de enlace y DNS. Solo lee. |
