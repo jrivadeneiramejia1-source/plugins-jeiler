@@ -11,8 +11,8 @@ Cambia `modelos-jeiler` por el plugin que quieras.
 
 | Plugin | Qué hace |
 |---|---|
-| `modelos-jeiler` | Opus planea (`/planear`), Sonnet ejecuta (`/ejecutar`), Haiku responde lo simple (`/rapido`). Mod: en Opus no deja editar fuera de `.planes/`. |
-| `reglas-jeiler` | Mod guardián: bloquea subir a `main`, tocar carpetas indígenas (nombres con `consulta-previa` o `indígena`), `rm -rf` peligrosos y claves en el código. Muestra rama y cambios sin subir. |
+| `modelos-jeiler` | Opus planea (`/planear`), Sonnet ejecuta (`/ejecutar`), Haiku responde lo simple (`/rapido`). Mod: Opus solo modifica y puede guardar/subir planes Markdown en una rama de trabajo. |
+| `reglas-jeiler` | Mod guardián: bloquea subir a ramas principales o forzar, tocar carpetas indígenas (nombres con `consulta-previa` o `indígena`), borrados/descarte y posibles claves en el código. Muestra rama y cambios sin subir. |
 | `dia-a-dia` | `/buenos-dias`, `/cierre-dia`, panel «Mi día» (`/pendiente`, `/hecho`). |
 | `soporte-tecnico` | `/diagnostico`, informe de servicio, inventario; script de Windows que solo lee. |
 | `apps-jeiler` | `/estado-repos`, `/antes-de-subir`, `/actualizar-drive` (solo si lo pides), agente `auditor`. |
@@ -25,7 +25,7 @@ Cambia `modelos-jeiler` por el plugin que quieras.
 | `agent-skills-jeiler`, `app-skills-jeiler`, `apk-skills-jeiler`, `servicios-skills-jeiler`, `video-crear-jeiler`, `video-editar-jeiler` | Tus repos de skills, instalables como plugin (cada repo tiene su `plugin.json`; funcionan cuando se une su PR). |
 
 ## Qué está probado y qué no
-**Probado de verdad (sesiones reales de Claude Code):**
+**Probado antes de estos cambios (sesiones reales de Claude Code):**
 - Instalar desde GitHub el marketplace y los plugins (incluidos los repos de skills).
 - Bloqueo en Opus: no deja crear archivos en Opus y sí en Sonnet.
 - `reglas-jeiler`: bloquea `git push origin main`, borrar en carpetas `consulta-previa`/`indígena` y claves en archivos.
@@ -41,3 +41,7 @@ Cambia `modelos-jeiler` por el plugin que quieras.
 - Que el script de Windows imprima datos reales en un PC con Windows.
 - `/publicar-app` (los subcomandos de wrangler existen, pero no se publicó nada).
 - Los comandos de clientes, agentes y n8n que solo generan texto: su formato es válido, su calidad se ve usándolos.
+
+## Pruebas de los guardianes (PR #6)
+
+Desde la raíz del repositorio, en Linux con Node 24 y Git: `node --test tests/guardias.test.mjs`. Estas pruebas crean repositorios temporales, prueban ambos guardianes juntos y no publican nada en GitHub. Para la validación nativa, ejecutar `claude plugin test` y `claude plugin validate` con cada ruta: `plugins/modelos-jeiler` y `plugins/reglas-jeiler`. Los resultados históricos de Claude Code arriba no sustituyen la validación de los cambios de este PR.
