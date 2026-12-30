@@ -1,5 +1,5 @@
 ---
-description: Publica una app en Cloudflare por pasos: pruebas, versión de prueba, tu «sí» y producción
+description: 'Publica una app en Cloudflare por pasos: pruebas, versión de prueba, tu «sí» y producción'
 disable-model-invocation: true
 model: sonnet
 ---

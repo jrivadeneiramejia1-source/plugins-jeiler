@@ -1,5 +1,5 @@
 ---
-description: Cierre del día: qué se hizo, qué falta y qué quedó sin probar
+description: 'Cierre del día: qué se hizo, qué falta y qué quedó sin probar'
 model: sonnet
 ---
 Si Jeiler pegó la salida de `/bitacora` (plugin comodidad-jeiler), úsala como lista de archivos tocados.

@@ -1,5 +1,5 @@
 ---
-description: Resumen de tu día: eventos de Calendar y correos importantes (solo lectura)
+description: 'Resumen de tu día: eventos de Calendar y correos importantes (solo lectura)'
 allowed-tools: mcp__Google_Calendar__list_events, mcp__Google_Calendar__list_calendars, mcp__Gmail__search_threads, mcp__Gmail__get_thread
 model: sonnet
 ---

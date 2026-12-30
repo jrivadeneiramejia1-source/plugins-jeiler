@@ -1,5 +1,5 @@
 ---
-description: Revisa un flujo de n8n: errores, manejo de fallos, seguridad y datos expuestos
+description: 'Revisa un flujo de n8n: errores, manejo de fallos, seguridad y datos expuestos'
 argument-hint: <ruta del flujo .json>
 model: sonnet
 ---
