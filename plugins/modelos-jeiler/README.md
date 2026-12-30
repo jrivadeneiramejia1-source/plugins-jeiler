@@ -7,6 +7,7 @@ Opus planea, Sonnet ejecuta, Haiku responde lo simple.
 - `/rapido <pregunta>` (Haiku): respuesta corta y barata.
 - Agentes `planificador` (Opus, solo lee), `ejecutor` (Sonnet) y `rapido` (Haiku).
 - Skills `elegir-modelo` y `explicar-simple`.
+- Un subagente en Sonnet puede ejecutar aunque la sesión esté en Opus. Los demás subagentes siguen el modelo de la sesión.
 
 ## Guardar un plan en Opus
 

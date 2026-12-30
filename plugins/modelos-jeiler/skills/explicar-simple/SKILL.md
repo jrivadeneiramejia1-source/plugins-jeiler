@@ -1,6 +1,6 @@
 ---
 name: explicar-simple
-description: Forma de responder a Jeiler: español, breve, sin jerga, con el porqué en 1 a 3 frases. Usar en toda respuesta a Jeiler, y pasarla a los subagentes.
+description: 'Forma de responder a Jeiler: español, breve, sin jerga, con el porqué en 1 a 3 frases. Usar en toda respuesta a Jeiler, y pasarla a los subagentes.'
 ---
 # Explicar simple
 

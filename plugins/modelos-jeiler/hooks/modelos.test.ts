@@ -72,3 +72,21 @@ test('Modelo desconocido: no permite escribir ni ejecutar comandos de cambio', a
   expect((await $.tool.call({ tool: 'Write', file_path: '/x/' + plan, content: 'a' })).deny).toBeDefined()
   expect((await $.tool.call(bash('git add -- ' + plan))).deny).toBeDefined()
 })
+
+const subagentes = (on: any) => on('agent.list', () => ({
+  value: [{ id: 'ejecutor', model: 'claude-sonnet-5-6' }, { id: 'planificador', model: 'claude-opus-5-6' }],
+}))
+
+test('En Opus, un subagente Sonnet puede editar y ejecutar', async ($, on) => {
+  preparar(on, 'opus'); subagentes(on)
+  expect((await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a', agentId: 'ejecutor' })).deny).toBeUndefined()
+  expect((await $.tool.call({ ...bash('git commit -am x'), agentId: 'ejecutor' })).deny).toBeUndefined()
+})
+
+test('En Opus siguen bloqueados el subagente Opus, el desconocido y la sesión principal', async ($, on) => {
+  preparar(on, 'opus'); subagentes(on)
+  for (const agentId of ['planificador', 'nadie', undefined]) {
+    expect((await $.tool.call({ tool: 'Write', file_path: '/x/app.js', content: 'a', agentId })).deny).toBeDefined()
+    expect((await $.tool.call({ ...bash('git commit -am x'), agentId })).deny).toBeDefined()
+  }
+})
