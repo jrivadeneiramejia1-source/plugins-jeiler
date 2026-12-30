@@ -1,5 +1,5 @@
 ---
-description: Mensaje de WhatsApp profesional: cobro, avance, entrega o demora
+description: 'Mensaje de WhatsApp profesional: cobro, avance, entrega o demora'
 argument-hint: <cobro|avance|entrega|demora> <detalle>
 model: sonnet
 ---

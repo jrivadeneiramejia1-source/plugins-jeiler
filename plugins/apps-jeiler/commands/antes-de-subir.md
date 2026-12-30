@@ -1,5 +1,5 @@
 ---
-description: Revisión antes de subir una rama: pruebas, claves, datos personales y licencias
+description: 'Revisión antes de subir una rama: pruebas, claves, datos personales y licencias'
 model: sonnet
 ---
 Revisa el repositorio actual ANTES de subir. Solo leer y correr pruebas; no hagas commit ni push.
